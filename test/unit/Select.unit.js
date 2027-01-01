@@ -82,6 +82,63 @@ const mockMakeRequest = (func) => {
 };
 
 describe('Select Component', function () {
+  it('Should focus the search input when opening a select with the keyboard', async function () {
+    const element = document.createElement('div');
+    document.body.appendChild(element);
+    const form = await Formio.createForm(element, {
+      display: 'form',
+      components: [Object.assign({}, comp1, { widget: 'choicesjs' })],
+    });
+    try {
+      const select = form.getComponent('favoriteColor');
+      await select.itemsLoaded;
+      select.focusableElement.focus();
+      assert.equal(document.activeElement, select.focusableElement);
+      select.focusableElement.dispatchEvent(
+        new window.KeyboardEvent('keydown', {
+          key: 'ArrowDown',
+          keyCode: 40,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      await timeout(50);
+      assert.ok(select.choices.dropdown.isActive);
+      assert.equal(document.activeElement, select.choices.input.element);
+    } finally {
+      form.destroy();
+      element.remove();
+    }
+  });
+
+  it('Should retain keyboard focus when Select searching is disabled', async function () {
+    const element = document.createElement('div');
+    document.body.appendChild(element);
+    const form = await Formio.createForm(element, {
+      display: 'form',
+      components: [Object.assign({}, comp1, { widget: 'choicesjs', searchEnabled: false })],
+    });
+    try {
+      const select = form.getComponent('favoriteColor');
+      await select.itemsLoaded;
+      select.focusableElement.focus();
+      select.focusableElement.dispatchEvent(
+        new window.KeyboardEvent('keydown', {
+          key: 'ArrowDown',
+          keyCode: 40,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+      await timeout(50);
+      assert.ok(select.choices.dropdown.isActive);
+      assert.equal(document.activeElement, select.focusableElement);
+    } finally {
+      form.destroy();
+      element.remove();
+    }
+  });
+
   it('Should sanitize Choices.js placeholder to prevent XSS', async function () {
     const xssPlaceholder = `<a href="javascript:alert('XSS')">Click me</a>`;
     const def = Object.assign({}, comp1, {
