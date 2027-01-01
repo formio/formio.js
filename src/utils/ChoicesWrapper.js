@@ -104,14 +104,15 @@ class ChoicesWrapper extends Choices {
     }
   }
 
-  showDropdown(...args) {
+  showDropdown(preventInputFocus = !this._canSearch) {
+    // Choices can change _canSearch during the same keydown before this timeout runs.
     setTimeout(() => {
       if (!this.shouldOpenDropDown) {
         this.shouldOpenDropDown = true;
         return;
       }
 
-      super.showDropdown(...args);
+      super.showDropdown(preventInputFocus);
     }, 0);
   }
 
